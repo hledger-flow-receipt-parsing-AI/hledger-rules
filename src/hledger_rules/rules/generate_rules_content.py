@@ -54,13 +54,19 @@ class RulesContentCreator:
         base_fields = ", ".join(
             self.account_config.get_hledger_csv_column_names()
         )
+        # The order of ProcessedTransaction.to_hledger_dict: classifications,
+        # the tags of the receipt, the withdrawal columns.
         content += (
             f"fields {base_fields},"
-            f"ExampleRuleBasedModel,ExampleAIModel,"
+            f"ExampleRuleBasedModel,ExampleAIModel,tags,"
             f"{self.WITHDRAWAL_FIELDS}\n\n"
         )
 
         content += f"date-format %Y-%m-%d-%H-%M-%S\n"
+
+        # The receipt's events/projects and traceability as hledger tags
+        # ("; workbench:, traceable:yes"); empty for most transactions.
+        content += "comment %tags\n"
 
         # Write status
         content += f"status {self.status}\n\n"
